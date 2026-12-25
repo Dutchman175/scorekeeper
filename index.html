@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Scorekeeper" />
+    <meta name="theme-color" content="#0B1F3A" />
+    <meta name="description" content="Fast mobile scorekeeper for games on iPhone." />
+    <meta property="og:title" content="Scorekeeper" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Scorekeeper</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <img src="icon-192.png" alt="" width="36" height="36" />
+          <div>
+            <h1>Scorekeeper</h1>
+            <p class="subtitle">Tap a name to rename</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="ghost" id="undoBtn" disabled>Undo</button>
+          <button type="button" class="ghost" id="resetBtn">Reset Scores</button>
+          <button type="button" class="ghost" id="newGameBtn">New Game</button>
+        </div>
+      </header>
+
+      <main id="players" class="players" aria-live="polite"></main>
+
+      <button type="button" class="add-player" id="addPlayerBtn">+ Add Player</button>
+    </div>
+
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+    <section class="sheet" id="customSheet" hidden aria-labelledby="customTitle">
+      <h2 id="customTitle">Custom points</h2>
+      <p class="sheet-player" id="customPlayerName"></p>
+      <div class="custom-display" id="customDisplay">0</div>
+      <div class="pad" id="customPad">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" data-digit="clear">C</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" data-digit="back">⌫</button>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="danger" id="customMinus">Subtract</button>
+        <button type="button" class="primary" id="customPlus">Add</button>
+      </div>
+      <button type="button" class="text-btn" id="customCancel">Cancel</button>
+    </section>
+
+    <section class="sheet confirm-sheet" id="confirmSheet" hidden aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle">Are you sure?</h2>
+      <p id="confirmMessage"></p>
+      <div class="sheet-actions">
+        <button type="button" class="ghost" id="confirmNo">Cancel</button>
+        <button type="button" class="danger" id="confirmYes">Confirm</button>
+      </div>
+    </section>
+
+    <script src="app.js"></script>
+  </body>
+</html>
