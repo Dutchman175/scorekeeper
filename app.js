@@ -51,8 +51,8 @@
 
   function defaultPlayers() {
     return [
-      { id: uid(), name: "Player 1", score: 0, color: 0 },
-      { id: uid(), name: "Player 2", score: 0, color: 1 },
+      { id: uid(), name: "Player 1", score: 0, color: 0, lastDelta: 0 },
+      { id: uid(), name: "Player 2", score: 0, color: 1, lastDelta: 0 },
     ];
   }
 
@@ -69,6 +69,7 @@
         name: String(player.name || `Player ${index + 1}`).slice(0, 24),
         score: Number.isFinite(Number(player.score)) ? Math.trunc(Number(player.score)) : 0,
         color: Number.isInteger(player.color) ? player.color % COLORS.length : index % COLORS.length,
+        lastDelta: Number.isFinite(Number(player.lastDelta)) ? Math.trunc(Number(player.lastDelta)) : 0,
       }));
       return { players, undo: parsed.undo || null };
     } catch (err) {
@@ -87,7 +88,11 @@
   }
 
   function snapshotScores() {
-    return state.players.map((player) => ({ id: player.id, score: player.score }));
+    return state.players.map((player) => ({
+      id: player.id,
+      score: player.score,
+      lastDelta: player.lastDelta || 0,
+    }));
   }
 
   function leaderIds() {
@@ -112,6 +117,7 @@
     if (!player || !delta) return;
     state.undo = snapshotScores();
     player.score += delta;
+    player.lastDelta = delta;
     saveState();
     render();
   }
@@ -120,7 +126,11 @@
     if (!state.undo) return;
     const previous = new Map(state.undo.map((item) => [item.id, item.score]));
     state.players.forEach((player) => {
-      if (previous.has(player.id)) player.score = previous.get(player.id);
+      if (previous.has(player.id)) {
+        player.score = previous.get(player.id);
+        const prev = state.undo.find((item) => item.id === player.id);
+        player.lastDelta = prev && Number.isFinite(Number(prev.lastDelta)) ? Number(prev.lastDelta) : 0;
+      }
     });
     state.undo = null;
     saveState();
@@ -135,6 +145,7 @@
       name: `Player ${number}`,
       score: 0,
       color: nextColor(),
+      lastDelta: 0,
     });
     saveState();
     render();
@@ -164,6 +175,7 @@
     state.undo = snapshotScores();
     state.players.forEach((player) => {
       player.score = 0;
+      player.lastDelta = 0;
     });
     saveState();
     render();
@@ -217,8 +229,6 @@
       card.style.setProperty("--accent-ink", color.ink);
       card.dataset.id = player.id;
 
-      const accent = document.createElement("div");
-      accent.className = "player-accent";
 
       const body = document.createElement("div");
       body.className = "player-body";
@@ -276,6 +286,15 @@
       });
       head.append(removeBtn);
 
+      if (player.lastDelta) {
+        const badge = document.createElement("span");
+        badge.className = "delta " + (player.lastDelta > 0 ? "up" : "down");
+        badge.textContent = (player.lastDelta > 0 ? "+" : "−") + Math.abs(player.lastDelta);
+        badge.title = "Last change";
+        badge.setAttribute("aria-label", "Last change " + (player.lastDelta > 0 ? "plus " : "minus ") + Math.abs(player.lastDelta));
+        head.insertBefore(badge, removeBtn);
+      }
+
       const scoreRow = document.createElement("div");
       scoreRow.className = "score-row";
       const scoreBtn = document.createElement("button");
@@ -286,9 +305,6 @@
       scoreBtn.addEventListener("click", () => openCustom(player.id));
       scoreRow.append(scoreBtn);
 
-      const hint = document.createElement("div");
-      hint.className = "score-hint";
-      hint.textContent = "Tap score for custom points";
 
       const controls = document.createElement("div");
       controls.className = "controls";
@@ -313,8 +329,9 @@
       customBtn.addEventListener("click", () => openCustom(player.id));
       controls.append(customBtn);
 
-      body.append(head, scoreRow, hint, controls);
-      card.append(accent, body);
+      // The score button sits to the right of the name; controls go on the row below.
+      body.append(head, scoreBtn, controls);
+      card.append(body);
       playersEl.append(card);
     });
 
@@ -366,6 +383,6 @@
   render();
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
   }
 })();
